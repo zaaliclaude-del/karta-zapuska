@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта запуска консалтинга · v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e14; --panel:#121722; --panel2:#0e131c; --line:rgba(255,255,255,.09);
+  --text:#e8edf4; --muted:#9aaab8;
+  --front:#ff8a3d; --front-dim:rgba(255,138,61,.13);
+  --back:#4cc2ff; --back-dim:rgba(76,194,255,.12);
+  --ok:#41c97a; --ok-dim:rgba(65,201,122,.13);
+  --no:#ff5d5d; --no-dim:rgba(255,93,93,.13);
+  --gold:#e8b64c; --gold-dim:rgba(232,182,76,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Golos Text',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(620px 420px at 12% -6%,rgba(255,138,61,.14),transparent 60%),radial-gradient(720px 520px at 110% 22%,rgba(76,194,255,.10),transparent 60%),radial-gradient(540px 420px at 50% 115%,rgba(232,182,76,.09),transparent 60%)}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px 120px}
+a{color:var(--back);text-decoration:none}
+p{margin:0 0 14px}
+b{color:#fff}
+
+/* ---------- hero ---------- */
+.hero{padding:46px 0 8px}
+.kicker{font-family:'Unbounded';font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--front)}
+h1{font-family:'Unbounded';font-weight:700;font-size:clamp(25px,7vw,40px);line-height:1.18;margin:14px 0 14px}
+@supports (-webkit-background-clip:text){
+  h1{background:linear-gradient(115deg,#ffffff 0%,#ffd2b0 48%,#e8b64c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+.lead{color:var(--muted);font-size:17px;margin:0 0 18px}
+.hchips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12.5px;font-weight:600;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:#c7d1dc;background:var(--panel)}
+.legend{margin-top:18px;font-size:13.5px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 12px;vertical-align:baseline}
+.dot:first-child{margin-left:0}
+.avglobal{margin-top:20px;padding:14px 16px;border:1px solid rgba(255,138,61,.35);border-radius:14px;background:linear-gradient(180deg,rgba(255,138,61,.08),rgba(255,138,61,.01))}
+.avglobal .clbl{margin-top:0}
+
+/* ---------- nav / prog ---------- */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--front),var(--gold));z-index:70}
+nav{position:sticky;top:0;z-index:50;background:rgba(11,14,20,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:20px -18px 0;padding:10px 18px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{display:inline-block;font-size:13px;font-weight:600;color:#c7d1dc;padding:7px 12px;border:1px solid var(--line);border-radius:999px;margin-right:8px;background:var(--panel)}
+nav a.act{background:rgba(255,138,61,.16);border-color:rgba(255,138,61,.55);color:#ffb27a}
+
+/* ---------- sections ---------- */
+section{margin-top:66px;scroll-margin-top:76px}
+.eyebrow{font-family:'Unbounded';font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--front);margin-bottom:10px}
+.eyebrow.red{color:var(--no)}
+.eyebrow.gold{color:var(--gold)}
+.eyebrow.blue{color:var(--back)}
+h2{font-size:clamp(22px,5.8vw,28px);font-weight:800;line-height:1.25;margin:0 0 10px}
+h3{font-size:18.5px;font-weight:800;margin:30px 0 10px}
+.sub{color:var(--muted);margin:0 0 20px}
+
+/* ---------- cards / badges ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.card.gold{border-color:rgba(232,182,76,.45);background:linear-gradient(180deg,rgba(232,182,76,.10),rgba(232,182,76,.02))}
+.card.frontc{border-color:rgba(255,138,61,.4);background:linear-gradient(180deg,rgba(255,138,61,.08),rgba(255,138,61,.01))}
+.card.backc{border-color:rgba(76,194,255,.4);background:linear-gradient(180deg,rgba(76,194,255,.08),rgba(76,194,255,.01))}
+.card.redc{border-color:rgba(255,93,93,.4);background:linear-gradient(180deg,rgba(255,93,93,.07),rgba(255,93,93,.01))}
+.card p:last-child{margin-bottom:0}
+.b{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:7px;vertical-align:middle}
+.b.front{background:var(--front-dim);color:#ffb27a}
+.b.back{background:var(--back-dim);color:#8fd9ff}
+.b.ok{background:var(--ok-dim);color:#7fe0a8}
+.b.no{background:var(--no-dim);color:#ff9b9b}
+.b.gold{background:var(--gold-dim);color:#f0cf8a}
+.ex{border-left:3px solid var(--gold);padding:10px 14px;background:rgba(232,182,76,.06);border-radius:0 10px 10px 0;font-style:italic;color:#dfe6ee;margin:10px 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{font-size:13px;font-weight:600;padding:6px 11px;border:1px solid rgba(255,138,61,.35);border-radius:999px;color:#ffc9a0;background:rgba(255,138,61,.06)}
+.q{border-left:3px solid var(--back);padding:12px 16px;background:rgba(76,194,255,.06);border-radius:0 12px 12px 0;font-size:17px;font-weight:600;color:#dfe9f2;margin:16px 0}
+.q .qs{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fd9ff;margin-top:8px}
+
+/* ---------- ladder rail ---------- */
+.ladder{position:relative;margin:18px 0 4px}
+.rung{position:relative;display:grid;grid-template-columns:46px 1fr;gap:13px;padding-bottom:20px}
+.rung::before{content:"";position:absolute;left:22px;top:48px;bottom:-2px;width:2px;background:rgba(255,255,255,.08)}
+.rung:last-child{padding-bottom:0}
+.rung:last-child::before{display:none}
+.lvl{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Unbounded';font-size:15px;background:var(--panel);border:1px solid var(--line);color:#fff;flex:none}
+.lvl.red{border-color:rgba(255,93,93,.6);color:#ff9b9b;background:rgba(255,93,93,.08)}
+.lvl.green{border-color:rgba(65,201,122,.6);color:#7fe0a8;background:rgba(65,201,122,.08)}
+.lvl.orange{border-color:rgba(255,138,61,.6);color:#ffb27a;background:rgba(255,138,61,.08)}
+.lvl.blue{border-color:rgba(76,194,255,.6);color:#8fd9ff;background:rgba(76,194,255,.08)}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.rcard.red{border-color:rgba(255,93,93,.4)}
+.rcard.green{border-color:rgba(65,201,122,.4)}
+.rtitle{font-weight:800;margin-bottom:4px}
+.rtitle .b{margin-left:6px}
+.mono{font-style:italic;color:#cdd7e1;background:rgba(255,255,255,.045);border-radius:10px;padding:8px 12px;margin:8px 0}
+.rsmall{font-size:14.5px;color:var(--muted);margin:0}
+
+/* ---------- flow nodes ---------- */
+.fnode{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.fnode .b{margin-bottom:6px}
+.fnode h4{margin:2px 0 6px;font-size:16.5px}
+.fnode p{margin:0;font-size:14.5px;color:var(--muted)}
+.fnode.front{border-color:rgba(255,138,61,.5);background:linear-gradient(180deg,rgba(255,138,61,.10),rgba(255,138,61,.02))}
+.fnode.back{border-color:rgba(76,194,255,.5);background:linear-gradient(180deg,rgba(76,194,255,.10),rgba(76,194,255,.02))}
+.fnode.gold{border-color:rgba(232,182,76,.55);background:linear-gradient(180deg,rgba(232,182,76,.12),rgba(232,182,76,.03))}
+.arr{text-align:center;color:#5d6b7a;font-size:20px;line-height:1;padding:7px 0}
+.arrnote{text-align:center;color:#7e8b99;font-size:12px;padding:2px 0 8px;margin-top:-4px}
+
+/* ---------- script blocks (скелеты) ---------- */
+.blk{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;margin:12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s}
+.blkhead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.bnum{flex:0 0 36px;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Unbounded';font-size:14px;background:var(--front-dim);color:#ffb27a;transition:all .2s}
+.blk.bb .bnum{background:var(--back-dim);color:#8fd9ff}
+.blkhead h4{margin:0;font-size:16.5px;line-height:1.3}
+.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7e8b99;margin:10px 0 3px}
+.blk p{margin:0 0 4px;font-size:15px}
+.blk .ex{margin:8px 0 2px;font-size:14.5px}
+.swap{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-left:auto;flex:none}
+.swap.s1{background:var(--front-dim);color:#ffb27a}
+.swap.s0{background:rgba(255,255,255,.06);color:#9aaab8}
+.att{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;margin-top:8px}
+.att.yours{background:rgba(76,194,255,.12);color:#8fd9ff}
+.att.mine{background:rgba(255,138,61,.18);color:#ffb27a}
+.blk.have{border-color:rgba(65,201,122,.55)}
+.blk.have .bnum{background:var(--ok-dim);color:#7fe0a8}
+.cntbar{position:sticky;bottom:12px;z-index:30;margin:16px 0;padding:12px 16px;border-radius:14px;border:1px solid rgba(232,182,76,.5);background:rgba(20,22,16,.92);backdrop-filter:blur(8px);font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cntbar .cv{font-family:'Unbounded';font-size:16px;color:var(--gold)}
+
+/* ---------- pros / cons ---------- */
+.pc{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.pros,.cons{border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.55}
+.pros{background:var(--ok-dim);color:#c5ecd4}
+.cons{background:var(--no-dim);color:#f3c2c2}
+
+/* ---------- anatomy ---------- */
+.anat{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:14px 0}
+.arow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.arow:last-child{border-bottom:0}
+.arow.fix{border-left:4px solid var(--back)}
+.arow.swp{border-left:4px solid var(--front)}
+.arow .at{font-weight:800;font-size:15px}
+.arow .ad{font-size:13.5px;color:var(--muted)}
+.aico{flex:none;font-size:15px;line-height:1.5}
+
+/* ---------- numbers / table ---------- */
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.bignum{font-family:'Unbounded';font-size:24px;color:#fff;line-height:1.2}
+.num .nd{font-size:13px;color:var(--muted);margin-top:4px}
+.num.gold{border-color:rgba(232,182,76,.45)} .num.gold .bignum{color:var(--gold)}
+.num.front{border-color:rgba(255,138,61,.4)} .num.front .bignum{color:var(--front)}
+.num.back{border-color:rgba(76,194,255,.4)} .num.back .bignum{color:var(--back)}
+.trow{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.trow:last-child{border-bottom:0}
+.trow .tk{font-weight:800;color:#fff}
+.trow .tv b{color:#ffb27a}
+
+/* ---------- plan / timeline ---------- */
+.step{display:grid;grid-template-columns:40px 1fr;gap:13px;padding-bottom:18px;position:relative}
+.step::before{content:"";position:absolute;left:19px;top:42px;bottom:-2px;width:2px;background:rgba(255,255,255,.08)}
+.step:last-child::before{display:none}
+.snum{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Unbounded';font-size:14px;background:var(--gold-dim);border:1px solid rgba(232,182,76,.45);color:var(--gold);flex:none}
+.snum.neu{background:rgba(255,255,255,.05);border-color:var(--line);color:#cdd7e1}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.scard b{display:block;margin-bottom:3px}
+.scard p{margin:0;font-size:14.5px;color:var(--muted)}
+.gwhen{font-size:12.5px;color:#7fe0a8;margin-top:7px;font-weight:600}
+#plan .step.gate{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#plan .step.gate.done .snum{background:var(--ok-dim);border-color:rgba(65,201,122,.55);color:#7fe0a8}
+#plan .step.gate.done .scard{opacity:.5}
+
+/* ---------- живые элементы ---------- */
+.viz{display:block;width:100%;height:auto;margin:16px 0;font-family:'Golos Text',-apple-system,'Segoe UI',sans-serif}
+.flow1{animation:dashflow 1.3s linear infinite}
+@keyframes dashflow{to{stroke-dashoffset:-12}}
+line.flow1{stroke-dasharray:6 6}
+.rev{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rev.on{opacity:1;transform:none}
+.bars{margin:18px 0 6px}
+.brow{margin-bottom:14px}
+.bhead{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;margin-bottom:5px}
+.bhead .bv{font-weight:800;flex:none}
+.btrack{height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.bfill{height:100%;border-radius:6px}
+.bfill.g{background:var(--ok)}
+.bfill.r{background:var(--no)}
+.bnote{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ---------- интерактив ---------- */
+.avsw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.avbtn{font-family:inherit;font-size:13px;font-weight:700;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c7d1dc;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.avbtn.on{background:rgba(255,138,61,.16);border-color:rgba(255,138,61,.6);color:#ffb27a}
+.demoart{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.dhead{padding:14px 16px;font-weight:800;font-size:16.5px;line-height:1.4;border-left:4px solid var(--front);background:rgba(255,138,61,.08);transition:opacity .2s}
+.dscene{padding:12px 16px;font-style:italic;color:#dfe6ee;border-left:4px solid var(--front);background:rgba(255,138,61,.04);transition:opacity .2s}
+.dfix{padding:12px 16px;font-size:14px;color:#bfe7ff;border-left:4px solid var(--back);background:rgba(76,194,255,.05)}
+.dnote{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+.fadeout{opacity:0}
+.clbl{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7e8b99;margin:16px 0 8px}
+.clbl:first-child{margin-top:0}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px}
+.cres{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid rgba(232,182,76,.55);background:rgba(232,182,76,.09);font-weight:800;font-size:16px;line-height:1.45;transition:opacity .2s}
+.slot{color:#ffb27a;font-weight:700;border-bottom:1px dashed rgba(255,138,61,.55);transition:opacity .2s}
+.vs{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.mchip{font-size:11px;text-align:center;padding:9px 2px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#9aaab8}
+.gchip{font-size:14px;font-weight:800;text-align:center;padding:14px 10px;border-radius:10px;background:rgba(232,182,76,.12);border:1px solid rgba(232,182,76,.5);color:#f0cf8a;margin:8px 0}
+.gloss{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.gcard b{display:block;margin-bottom:3px;color:#ffb27a}
+.gcard p{margin:0;font-size:14px;color:var(--muted)}
+.cta{display:block;text-align:center;font-weight:800;font-size:16px;padding:15px 18px;border-radius:14px;border:1px solid rgba(232,182,76,.6);background:linear-gradient(180deg,rgba(232,182,76,.18),rgba(232,182,76,.05));color:#f0cf8a;margin:16px 0}
+
+#top{position:fixed;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:#1a2230;border:1px solid var(--line);color:#cdd7e1;display:flex;align-items:center;justify-content:center;font-size:19px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:#6f7d8c}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .flow1{animation:none}
+  .rev{opacity:1;transform:none;transition:none}
+}
+@media (min-width:560px){.nums{grid-template-columns:repeat(4,1fr)}.pc{grid-template-columns:1fr 1fr}.vs{grid-template-columns:1fr 1fr}.gloss{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">Рабочий документ · стратегия · v3</div>
+  <h1>Карта запуска консалтинга на статейных воронках</h1>
+  <p class="lead">Всё из твоей головы — без сокращений, в порядке и в движении: откуда идея, кто клиент, как устроена воронка по лестнице Ханта, где сидит затык трёх месяцев и каким шагом он снимается. Документ построен как твоя воронка: от контекста к действию.</p>
+  <div class="hchips">
+    <span class="chip">воронки из статей</span>
+    <span class="chip">Хант · Брансон · Хормози</span>
+    <span class="chip">персонализация на входе</span>
+    <span class="chip">холодный трафик</span>
+  </div>
+  <div class="avglobal">
+    <div class="clbl">Живая страница · примеры везде — глазами аватара:</div>
+    <div class="pillrow" data-avrow></div>
+    <p class="dnote" style="margin-top:10px">Жми профессию — заголовки и сцены по всему документу переписываются под неё. Это твоя машина персонализации, встроенная прямо в карту.</p>
+  </div>
+  <p class="legend">Цвета: <span class="dot" style="background:var(--front)"></span><b style="color:#ffb27a">оранжевое</b> — меняется под аватара · <span class="dot" style="background:var(--back)"></span><b style="color:#8fd9ff">голубое</b> — одно для всех · <span class="dot" style="background:var(--gold)"></span><b style="color:#f0cf8a">золотое</b> — деньги и действие · <span class="dot" style="background:var(--no)"></span><b style="color:#ff9b9b">красное</b> — скрипта нет.</p>
+</header>
+
+<nav>
+  <a href="#diag">Диагноз</a><a href="#map">Карта</a><a href="#ctx">Контекст</a><a href="#client">Клиент</a><a href="#base">Фундамент</a><a href="#ladder">Лестница</a><a href="#arch">Архитектура</a><a href="#mach">Машина</a><a href="#doors">Двери ×20</a><a href="#cold">Доп-вход</a><a href="#sk">Скелеты</a><a href="#plan">План</a><a href="#gloss">Глоссарий</a><a href="#sum">Итог</a>
+</nav>
+
+<!-- ================= 00 ДИАГНОЗ ================= -->
+<section id="diag">
+  <div class="eyebrow red">00 · Диагноз</div>
+  <h2>Сразу главное: почему ты стоишь три месяца</h2>
+  <p class="sub">Вывод — вперёд, чтобы дальше ты читал карту спокойно, зная, где собака зарыта.</p>
+
+  <p><b>Стратегия у тебя есть, и она цельная.</b> Ниже она разложена вся — и она сходится. Ты прокрастинируешь не стратегию. Ты прокрастинируешь <b>два недостающих скрипта</b> — для Статьи №1 (уровни 0→2) и Статьи №2 (2→3).</p>
+  <p>Посмотри на свои же слова. Про уровни 3–5: <i>«смотрю на скрипты Рассела — всё чётко понятно, что, где, в какой момент»</i>. Про уровни 0–2: <i>«сяду писать — не смогу и строчки написать»</i>. Один и тот же человек, та же тема, те же знания. Разница ровно одна: в первом случае есть скелет, во втором — чистый лист.</p>
+
+  <div class="bars">
+    <div class="brow">
+      <div class="bhead"><span>Стратегия — что, кому и зачем</span><span class="bv" style="color:var(--ok)">100%</span></div>
+      <div class="btrack"><div class="bfill g" style="width:100%"></div></div>
+    </div>
+    <div class="brow">
+      <div class="bhead"><span>Тактика · бэкенд 3→5 и оффер</span><span class="bv" style="color:var(--ok)">100%</span></div>
+      <div class="btrack"><div class="bfill g" style="width:100%"></div></div>
+      <div class="bnote">скрипты Брансона и метод Хормози — бери и собирай</div>
+    </div>
+    <div class="brow">
+      <div class="bhead"><span>Тактика · вход 0→2 и 2→3</span><span class="bv" style="color:var(--no)">0%</span></div>
+      <div class="btrack"><div class="bfill r" style="width:4%"></div></div>
+      <div class="bnote">вот она, дыра — закрывается двумя скелетами в разделе 10</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p><b>Почему это ощущается как прокрастинация.</b> Мозг не откладывает работу — он откладывает задачу без первого шага. «Напиши гениальную статью, которая закроет два уровня осознанности» — это не задача, это давление. «Заполни блок 3 из 9: опиши сцену из жизни» — это задача на двадцать минут. Три месяца ты пытался начать первое. Начинать нужно второе.</p>
+    <p>И важно: красных меток на карте три — Статья №1, Статья №2 и тематические заходы. Но это <b>не три проблемы, а одна</b>: всем трём не хватает одного и того же скрипта ранних уровней. Тематические заходы — это та же Статья №1, просто с другим заголовком.</p>
+  </div>
+
+  <div class="card gold">
+    <p><b>Вывод.</b> Ты прокрастинируешь не работу — ты прокрастинируешь неопределённость. Скрипт убирает неопределённость, и работа начинается сама. Поэтому два скелета — это не «часть задачи», это первый результат. Они собраны в разделе 10, из твоих же слов, в формате Брансона. План, который их использует, — в разделе 11.</p>
+  </div>
+</section>
+
+<!-- ================= 01 КАРТА ================= -->
+<section id="map">
+  <div class="eyebrow gold">01 · Вся стратегия одним взглядом</div>
+  <h2>Карта системы</h2>
+  <p class="sub">Сначала целиком, потом по частям. Оранжевые ленты — свои у каждого аватара, по стрелкам бежит трафик, низ — общий для всех. Красным дальше по документу помечено только то, чего не хватает.</p>
+
+  <svg class="viz" viewBox="0 0 360 532" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта всей воронки">
+    <defs><marker id="ah1" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#5d6b7a"/></marker><marker id="ahO" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ff8a3d"/></marker><marker id="ahB" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#4cc2ff"/></marker><marker id="ahG" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#e8b64c"/></marker></defs>
+
+    <!-- лента 1 -->
+    <rect x="16" y="6" width="88" height="22" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.25)"/>
+    <text x="60" y="21" font-size="11" font-weight="700" fill="#e8edf4" text-anchor="middle">Фотограф</text>
+    <line x1="60" y1="30" x2="60" y2="42" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="12" y="46" width="96" height="28" rx="8" fill="rgba(255,138,61,.12)" stroke="#ff8a3d"/>
+    <text x="60" y="64" font-size="11" font-weight="600" fill="#ffd2b0" text-anchor="middle">Реклама</text>
+    <line x1="60" y1="76" x2="60" y2="86" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="15" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="39" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="63" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="87" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <text x="60" y="115" font-size="9" fill="#9aaab8" text-anchor="middle">× 20 заголовков</text>
+    <line x1="60" y1="120" x2="60" y2="132" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="12" y="136" width="96" height="38" rx="9" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1.2"/>
+    <text x="60" y="151" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Статья №1</text>
+    <text x="60" y="166" font-size="9" fill="#ff9b9b" text-anchor="middle">0 → 2 · скрипта нет</text>
+    <line x1="60" y1="176" x2="60" y2="188" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="12" y="192" width="96" height="38" rx="9" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1.2"/>
+    <text x="60" y="207" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Статья №2</text>
+    <text x="60" y="222" font-size="9" fill="#ff9b9b" text-anchor="middle">2 → 3 · скрипта нет</text>
+
+    <!-- лента 2 -->
+    <rect x="136" y="6" width="88" height="22" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.25)"/>
+    <text x="180" y="21" font-size="11" font-weight="700" fill="#e8edf4" text-anchor="middle">Маркетолог</text>
+    <line x1="180" y1="30" x2="180" y2="42" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="132" y="46" width="96" height="28" rx="8" fill="rgba(255,138,61,.12)" stroke="#ff8a3d"/>
+    <text x="180" y="64" font-size="11" font-weight="600" fill="#ffd2b0" text-anchor="middle">Реклама</text>
+    <line x1="180" y1="76" x2="180" y2="86" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="135" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="159" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="183" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="207" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <text x="180" y="115" font-size="9" fill="#9aaab8" text-anchor="middle">× 20 заголовков</text>
+    <line x1="180" y1="120" x2="180" y2="132" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="132" y="136" width="96" height="38" rx="9" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1.2"/>
+    <text x="180" y="151" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Статья №1</text>
+    <text x="180" y="166" font-size="9" fill="#ff9b9b" text-anchor="middle">0 → 2 · скрипта нет</text>
+    <line x1="180" y1="176" x2="180" y2="188" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="132" y="192" width="96" height="38" rx="9" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1.2"/>
+    <text x="180" y="207" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Статья №2</text>
+    <text x="180" y="222" font-size="9" fill="#ff9b9b" text-anchor="middle">2 → 3 · скрипта нет</text>
+
+    <!-- лента 3 -->
+    <rect x="256" y="6" width="88" height="22" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.25)"/>
+    <text x="300" y="21" font-size="11" font-weight="700" fill="#e8edf4" text-anchor="middle">Юрист</text>
+    <line x1="300" y1="30" x2="300" y2="42" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="252" y="46" width="96" height="28" rx="8" fill="rgba(255,138,61,.12)" stroke="#ff8a3d"/>
+    <text x="300" y="64" font-size="11" font-weight="600" fill="#ffd2b0" text-anchor="middle">Реклама</text>
+    <line x1="300" y1="76" x2="300" y2="86" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="255" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="279" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="303" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <rect x="327" y="90" width="18" height="13" rx="3" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width=".8"/>
+    <text x="300" y="115" font-size="9" fill="#9aaab8" text-anchor="middle">× 20 заголовков</text>
+    <line x1="300" y1="120" x2="300" y2="132" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="252" y="136" width="96" height="38" rx="9" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1.2"/>
+    <text x="300" y="151" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Статья №1</text>
+    <text x="300" y="166" font-size="9" fill="#ff9b9b" text-anchor="middle">0 → 2 · скрипта нет</text>
+    <line x1="300" y1="176" x2="300" y2="188" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah1)"/>
+    <rect x="252" y="192" width="96" height="38" rx="9" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1.2"/>
+    <text x="300" y="207" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Статья №2</text>
+    <text x="300" y="222" font-size="9" fill="#ff9b9b" text-anchor="middle">2 → 3 · скрипта нет</text>
+
+    <!-- схождение -->
+    <line class="flow1" x1="60" y1="232" x2="174" y2="260" stroke="#ff8a3d" stroke-width="1.6" opacity=".85" marker-end="url(#ahO)"/>
+    <line class="flow1" x1="180" y1="232" x2="180" y2="260" stroke="#ff8a3d" stroke-width="1.6" opacity=".85" marker-end="url(#ahO)"/>
+    <line class="flow1" x1="300" y1="232" x2="186" y2="260" stroke="#ff8a3d" stroke-width="1.6" opacity=".85" marker-end="url(#ahO)"/>
+
+    <!-- линия универсальности -->
+    <line x1="10" y1="274" x2="350" y2="274" stroke="#4cc2ff" stroke-width="1" stroke-dasharray="5 5" opacity=".7"/>
+    <rect x="84" y="266" width="192" height="16" fill="#0b0e14"/>
+    <text x="180" y="278" font-size="9.5" font-weight="800" fill="#8fd9ff" text-anchor="middle" letter-spacing="1">ЛИНИЯ УНИВЕРСАЛЬНОСТИ</text>
+
+    <!-- бэкенд -->
+    <rect x="28" y="292" width="304" height="54" rx="12" fill="rgba(76,194,255,.12)" stroke="#4cc2ff" stroke-width="1.4"/>
+    <text x="180" y="314" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">Универсальный бэкенд · 3→5</text>
+    <text x="180" y="332" font-size="9.5" fill="#9aaab8" text-anchor="middle">скрипты Брансона · один на всех аватаров</text>
+    <line class="flow1" x1="180" y1="350" x2="180" y2="362" stroke="#4cc2ff" stroke-width="1.6" marker-end="url(#ahB)"/>
+
+    <!-- оффер -->
+    <rect x="70" y="366" width="220" height="42" rx="11" fill="rgba(232,182,76,.12)" stroke="#e8b64c" stroke-width="1.4"/>
+    <text x="180" y="386" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Оффер по Хормози</text>
+    <text x="180" y="401" font-size="9" fill="#cbb27a" text-anchor="middle">уровень 5 · заявка</text>
+    <line class="flow1" x1="180" y1="412" x2="180" y2="424" stroke="#e8b64c" stroke-width="1.6" marker-end="url(#ahG)"/>
+
+    <!-- сделка -->
+    <rect x="70" y="428" width="220" height="48" rx="12" fill="rgba(232,182,76,.2)" stroke="#e8b64c" stroke-width="1.6"/>
+    <text x="180" y="449" font-size="13" font-weight="700" fill="#f0cf8a" text-anchor="middle">Сделка · твой консалтинг</text>
+    <text x="180" y="466" font-size="9" fill="#cbb27a" text-anchor="middle">личная работа: ты обучаешь — клиент внедряет</text>
+
+    <text x="180" y="500" font-size="9.5" fill="#9aaab8" text-anchor="middle">оранжевых лент столько, сколько аватаров: 10–20</text>
+    <text x="180" y="518" font-size="9.5" fill="#9aaab8" text-anchor="middle">+ доп. вход: ~20 тематических тем вливаются на уровне 2 (раздел 09)</text>
+  </svg>
+</section>
+
+<!-- ================= 02 КОНТЕКСТ ================= -->
+<section id="ctx">
+  <div class="eyebrow">02 · Контекст</div>
+  <h2>Откуда всё это: твой путь</h2>
+  <p class="sub">Твоя история — не лирика, а фундамент стратегии: ты сам прошёл путь, который собираешься продавать. Поэтому она здесь, наверху.</p>
+
+  <div class="step"><div class="snum neu">1</div><div class="scard"><b>Услуги под ключ — всё сам, руками</b><p>Воронки продаж под ключ, трафик, настройка рекламы. Сам создал услугу, сам продвигал, сам привлекал клиентов, сам продавал, сам делал работу. Результаты — очень хорошие.</p></div></div>
+  <div class="step"><div class="snum neu">2</div><div class="scard"><b>Упёрся в два ограничителя</b><p>Чек за услуги ограничен рынком. Время и внимание ограничены физикой: кто всю работу делает сам, имеет лимит по клиентам и проектам, выше которого не прыгнуть.</p></div></div>
+  <div class="step"><div class="snum neu">3</div><div class="scard"><b>Инсайт: «научи меня» — платят за мозги</b><p>Коллеги-маркетологи смотрели на результаты и просили: «как ты круто настраиваешь рекламу, как делаешь воронки — научи». Так стало видно: знания продаются сами по себе.</p></div></div>
+  <div class="step"><div class="snum neu">4</div><div class="scard"><b>Консалтинг: те же знания — другая монетизация</b><p>Люди заходят, ты работаешь с ними лично и обучаешь, как работаешь сам. Руками не делаешь ничего. Не поменялось ничего — ни ниша, ни оборудование, ни опыт. Поменялся только способ зарабатывать.</p></div></div>
+  <div class="step"><div class="snum neu">5</div><div class="scard"><b>Сейчас: запуск продукта — и три месяца затыка</b><p>Стратегия собрана в голове целиком, но не начата: нет тактики на входе воронки. Этот документ — чтобы выгрузить её из головы и снять стопор.</p></div></div>
+
+  <h3>Услуги против консалтинга — что именно поменялось</h3>
+  <div class="vs">
+    <div class="card redc">
+      <p><b>Услуги · продаёшь руки</b></p>
+      <p>Всю работу делаешь сам. Доход упирается в лимит клиентов и проектов. Чек ограничен средним по рынку. Привязан к проектам и обязательствам.</p>
+    </div>
+    <div class="card gold">
+      <p><b>Консалтинг · продаёшь мозги</b></p>
+      <p>Руками не делаешь ничего — обучаешь лично. Те же знания, тот же опыт, та же экспертиза. Чек в разы выше, без потолка услуг. Минимум обязательств, без привязки.</p>
+    </div>
+  </div>
+
+  <div class="card backc">
+    <p><b>Почему эта история — часть стратегии.</b> Ты — это твой аватар, только вчера. Всё, что воронка должна доказать клиенту («модель тупиковая», «на тех же знаниях можно зарабатывать в разы больше»), ты прожил сам. Фактура для статей — твоя собственная биография, её не надо выдумывать.</p>
+  </div>
+</section>
+
+<!-- ================= 03 КЛИЕНТ ================= -->
+<section id="client">
+  <div class="eyebrow">03 · Клиент и враг</div>
+  <h2>Специалист-одиночка</h2>
+  <p class="sub">Самое важное определение во всей стратегии: от него зависит персонализация, «враг» и вся математика воронки.</p>
+
+  <div class="q">Его навык — это его продукт. Его продукт — это его бизнес. Убери его самого — бизнеса нет.<span class="qs">формула аватара</span></div>
+
+  <div class="vs">
+    <div class="card backc">
+      <p><b>✓ Кто он</b></p>
+      <p>Профессионал, эксперт — оказывает услуги. Работает один, всё делает сам: сам себе и продукт, и производство, и продажи. Нормально зарабатывает, но всё держится на нём. Такой же, каким был ты в услугах.</p>
+    </div>
+    <div class="card redc">
+      <p><b>✕ Кто он точно НЕ</b></p>
+      <p>Не предприниматель и не бизнесмен. Нет команды, нет ассистентов. Не ищет «бизнес-обучение» — он о себе так не думает. И не новичок: учить профессии с нуля его не нужно.</p>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag">свадебный фотограф</span><span class="tag">ведущий</span><span class="tag">маркетолог</span><span class="tag">спец по рекламе</span><span class="tag">дизайнер</span><span class="tag">авитолог</span><span class="tag">юрист / адвокат</span><span class="tag">+ любой, чей навык = его бизнес</span>
+  </div>
+  <p>Ключевое наблюдение, на котором держится вся машина персонализации (раздел 07): <b>проблема у всех одна и та же</b>. Меняется только специфика — то, как она выглядит в их жизни.</p>
+
+  <h3>«Враг»: два ограничителя его модели</h3>
+  <div class="card">
+    <p><b>Потолок №1 — время.</b> Он всё делает сам, в одиночку: физически не может обработать больше определённого количества клиентов и проектов в месяц. Работать больше — некуда.</p>
+    <p><b>Потолок №2 — чек.</b> За подобные услуги на рынке есть средний чек и потолок по нему. Особо не разгуляешься: задрать цену в разы не даст сам рынок.</p>
+  </div>
+
+  <svg class="viz" viewBox="0 0 360 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="График потолка модели">
+    <line x1="30" y1="16" x2="30" y2="208" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+    <line x1="26" y1="208" x2="344" y2="208" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+    <text x="36" y="26" font-size="9" fill="#9aaab8">доход</text>
+    <text x="342" y="222" font-size="9" fill="#9aaab8" text-anchor="end">клиенты и усилия →</text>
+    <line x1="30" y1="70" x2="344" y2="70" stroke="#ff5d5d" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="187" y="60" font-size="10" font-weight="800" fill="#ff9b9b" text-anchor="middle">ПОТОЛОК · дальше — только плато</text>
+    <path d="M34,202 C100,196 145,156 185,116 C215,86 250,77 332,74" fill="none" stroke="#ff8a3d" stroke-width="2.5"/>
+    <text x="187" y="236" font-size="10" font-weight="700" fill="#f0cf8a" text-anchor="middle">потолок = лимит клиентов × средний чек рынка</text>
+  </svg>
+  <p>Это и есть «враг», которому Статья №1 даст имя: сколько ни работай усерднее, кривая упирается в потолок, заданный самой моделью «всё делаю сам». Дальше двигает не усилие, а смена модели.</p>
+
+  <div class="card frontc">
+    <p><b>Нюанс, который ты сам подчеркнул: лестница отсчитывается от твоего продукта.</b> В жизни проблемы у него, конечно, есть — он хочет клиентов побольше. Но относительно твоего продукта он на нулевом уровне: он не знает, что его настоящая проблема — в модели. «Нет проблемы» значит «нет проблемы в плоскости консалтинга», а не «жизнь идеальна».</p>
+  </div>
+</section>
+
+<!-- ================= 04 ФУНДАМЕНТ ================= -->
+<section id="base">
+  <div class="eyebrow">04 · Фундамент</div>
+  <h2>Три книги, одна рамка</h2>
+  <p class="sub">Вся твоя база. Каждая книга отвечает за свой кусок воронки — у тебя не каша из источников, у тебя разделение труда.</p>
+
+  <div class="fnode gold" style="margin-bottom:10px">
+    <span class="b gold">Хант · «Конверсия сайта»</span>
+    <h4>Каркас: вся дорога целиком</h4>
+    <p>Лестница осознанности 0–5, по которой человек идёт от «у меня нет проблемы» до «беру». Вся воронка — движение по его лестнице.</p>
+  </div>
+  <div class="fnode back" style="margin-bottom:10px">
+    <span class="b back">Брансон · DotCom + Expert Secrets</span>
+    <h4>Скрипты: уровни 3–5</h4>
+    <p>Пошаговые скелеты воронок (VSL, идеальный вебинар) — «где что написать», конструктор лего. У него видео, но разницы нет: перекладывается на текст один в один.</p>
+  </div>
+  <div class="fnode gold">
+    <span class="b gold">Хормози · «$100M Offers»</span>
+    <h4>Оффер: уровень 5</h4>
+    <p>Как собрать предложение, от которого не отмахнуться. Включается в самом конце, где человек готов покупать. Тут тебе объяснять не надо.</p>
+  </div>
+
+  <div class="card backc" style="margin-top:14px">
+    <p><b>Как они складываются.</b> Хант говорит, по какой дороге идёт человек. Брансон — что говорить на каждом шаге этой дороги. Хормози — что предложить в её конце. Дыра ровно одна: для первой половины дороги (уровни 0–2) ни у кого из троих нет готового скрипта — Брансон начинается с третьего уровня. Это и есть весь затык.</p>
+  </div>
+
+  <h3>Рамка стратегии: жёсткие «да» и «нет», которые ты сам себе поставил</h3>
+  <div class="vs">
+    <div class="card backc">
+      <p><b>ДА · на чём строим</b></p>
+      <p>Воронки из статей — текст и только текст. Максимально холодный трафик: спрос формируем сами. Глубокая персонализация на входе — человек должен себя узнать. Заголовок = 80% успеха (Брансон и Хормози, цитируя классиков рекламы).</p>
+    </div>
+    <div class="card redc">
+      <p><b>НЕТ · чего не делаем</b></p>
+      <p>Никаких видео и вебинаров. Не продаём курсы, мини-уроки и мини-продукты. Не бьёмся за 3% рынка, которые уже ищут решение. Никакой общей рекламы «на всех, кто оказывает услуги».</p>
+    </div>
+  </div>
+  <p>Эта рамка — не ограничение, а фильтр решений: каждый раз, когда появится соблазн «а может, запишу видео» или «а может, одна реклама на всех», — ответ уже зафиксирован здесь.</p>
+</section>
+
+<!-- ================= 05 ЛЕСТНИЦА ================= -->
+<section id="ladder">
+  <div class="eyebrow">05 · Ядро</div>
+  <h2>Воронка по лестнице Ханта</h2>
+  <p class="sub">Человек поднимается по уровням осознанности, а твои статьи — ступеньки-переходы между ними.</p>
+
+  <div class="card frontc">
+    <p><b>Сначала наведём порядок в нумерации.</b> В устном рассказе уровни и статьи легко смешиваются («ступень 0-1», «статья второго уровня»), поэтому фиксируем раз и навсегда. <b>Уровни Ханта — это состояния человека:</b> 0, 1, 2, 3, 4, 5. <b>Статьи — это переходы между состояниями.</b> Дальше всегда так: Статья №1 закрывает переходы 0→1→2 одним текстом, Статья №2 — переход 2→3, Бэкенд — 3→4→5, Оффер добивает уровень 5.</p>
+  </div>
+
+  <svg class="viz" viewBox="0 0 360 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Лестница Ханта">
+    <defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#e8b64c"/></marker></defs>
+    <line x1="14" y1="20" x2="38" y2="20" stroke="#e8b64c" stroke-width="1.6" stroke-dasharray="6 5"/>
+    <text x="44" y="23" font-size="9" fill="#9aaab8">путь читателя</text>
+    <path d="M12,378 L12,330 H68 V284 H124 V238 H180 V192 H236 V146 H292 V100 H348 V378 Z" fill="rgba(255,255,255,.035)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+    <path class="flow1" d="M30,322 L86,276 L142,230 L198,184 L254,138 L310,92" fill="none" stroke="#e8b64c" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#ah2)"/>
+    <text x="40" y="298" font-size="15" font-weight="700" font-family="Unbounded, sans-serif" fill="#ffb27a" text-anchor="middle">0</text>
+    <text x="40" y="312" font-size="8.5" fill="#9aaab8" text-anchor="middle">всё</text>
+    <text x="40" y="322" font-size="8.5" fill="#9aaab8" text-anchor="middle">нормально</text>
+    <text x="96" y="252" font-size="15" font-weight="700" font-family="Unbounded, sans-serif" fill="#ffb27a" text-anchor="middle">1</text>
+    <text x="96" y="266" font-size="8.5" fill="#9aaab8" text-anchor="middle">вижу</text>
+    <text x="96" y="276" font-size="8.5" fill="#9aaab8" text-anchor="middle">проблему</text>
+    <text x="152" y="206" font-size="15" font-weight="700" font-family="Unbounded, sans-serif" fill="#ffb27a" text-anchor="middle">2</text>
+    <text x="152" y="220" font-size="8.5" fill="#9aaab8" text-anchor="middle">ищу</text>
+    <text x="152" y="230" font-size="8.5" fill="#9aaab8" text-anchor="middle">выход</text>
+    <text x="208" y="160" font-size="15" font-weight="700" font-family="Unbounded, sans-serif" fill="#8fd9ff" text-anchor="middle">3</text>
+    <text x="208" y="174" font-size="8.5" fill="#9aaab8" text-anchor="middle">хочу</text>
+    <text x="208" y="184" font-size="8.5" fill="#9aaab8" text-anchor="middle">консалтинг</text>
+    <text x="264" y="114" font-size="15" font-weight="700" font-family="Unbounded, sans-serif" fill="#8fd9ff" text-anchor="middle">4</text>
+    <text x="264" y="128" font-size="8.5" fill="#9aaab8" text-anchor="middle">верю, но</text>
+    <text x="264" y="138" font-size="8.5" fill="#9aaab8" text-anchor="middle">сомневаюсь</text>
+    <text x="320" y="68" font-size="15" font-weight="700" font-family="Unbounded, sans-serif" fill="#f0cf8a" text-anchor="middle">5</text>
+    <text x="320" y="82" font-size="8.5" fill="#9aaab8" text-anchor="middle">готов</text>
+    <text x="320" y="92" font-size="8.5" fill="#9aaab8" text-anchor="middle">купить</text>
+    <line x1="12" y1="394" x2="178" y2="394" stroke="#ff5d5d" stroke-width="2"/>
+    <line x1="12" y1="389" x2="12" y2="394" stroke="#ff5d5d" stroke-width="2"/>
+    <line x1="178" y1="389" x2="178" y2="394" stroke="#ff5d5d" stroke-width="2"/>
+    <text x="95" y="408" font-size="9.5" font-weight="700" fill="#ff9b9b" text-anchor="middle">Статья №1 · 0→2 · скрипта нет</text>
+    <line x1="182" y1="394" x2="348" y2="394" stroke="#4cc2ff" stroke-width="2"/>
+    <line x1="182" y1="389" x2="182" y2="394" stroke="#4cc2ff" stroke-width="2"/>
+    <line x1="348" y1="389" x2="348" y2="394" stroke="#4cc2ff" stroke-width="2"/>
+    <text x="265" y="408" font-size="9.5" font-weight="700" fill="#8fd9ff" text-anchor="middle">Бэкенд · 3→5 · скрипт есть</text>
+    <line x1="124" y1="424" x2="236" y2="424" stroke="#ff5d5d" stroke-width="2"/>
+    <line x1="124" y1="419" x2="124" y2="424" stroke="#ff5d5d" stroke-width="2"/>
+    <line x1="236" y1="419" x2="236" y2="424" stroke="#ff5d5d" stroke-width="2"/>
+    <text x="180" y="438" font-size="9.5" font-weight="700" fill="#ff9b9b" text-anchor="middle">Статья №2 · 2→3 · скрипта нет</text>
+    <line x1="292" y1="424" x2="348" y2="424" stroke="#e8b64c" stroke-width="2"/>
+    <line x1="292" y1="419" x2="292" y2="424" stroke="#e8b64c" stroke-width="2"/>
+    <line x1="348" y1="419" x2="348" y2="424" stroke="#e8b64c" stroke-width="2"/>
+    <text x="320" y="438" font-size="9.5" font-weight="700" fill="#f0cf8a" text-anchor="middle">Оффер · 5</text>
+  </svg>
+
+  <h3>Теперь по шагам — каждый уровень и каждая статья</h3>
+  <div class="ladder">
+    <div class="rung">
+      <div class="lvl">0</div>
+      <div class="rcard">
+        <div class="rtitle">«У меня нет проблемы»</div>
+        <div class="mono">«Было бы неплохо привлечь побольше новых клиентов — вот и всё.»</div>
+        <p class="rsmall">Живёт спокойно. Относительно твоего продукта — полный ноль. Сюда падает холодный трафик с рекламы.</p>
+      </div>
+    </div>
+    <div class="rung">
+      <div class="lvl red">№1</div>
+      <div class="rcard red">
+        <div class="rtitle">Статья №1 · везёт 0→1→2 <span class="b no">скрипта нет</span></div>
+        <p class="rsmall" style="margin-bottom:6px">Вскрывает проблему и даёт имя врагу: «дружище, у тебя всё-таки есть проблема — и она в модели». Логика, математика потолка, сцены из жизни. Читатель кивает: «а ведь я об этом не думал».</p>
+        <p class="rsmall">Почему одна статья на два перехода: между «осознал проблему» и «понял, что решения не знаю» разница крошечная — достаточно как следует описать врага. Резать на два текста — дробить без пользы.</p>
+      </div>
+    </div>
+    <div class="rung">
+      <div class="lvl">1–2</div>
+      <div class="rcard">
+        <div class="rtitle">«Проблема есть! А решения какие?»</div>
+        <div class="mono">«Дело не в количестве клиентов — дело в модели. Окей. И что с этим делать?»</div>
+        <p class="rsmall">Враг назван, проблема признана, решений он не знает и начинает искать. Самый ценный момент: он открыт к вариантам — и именно ты их покажешь.</p>
+      </div>
+    </div>
+    <div class="rung">
+      <div class="lvl red">№2</div>
+      <div class="rcard red">
+        <div class="rtitle">Статья №2 · везёт 2→3 <span class="b no">скрипта нет</span></div>
+        <p class="rsmall">Честный обзор вариантов (курс, партнёрство, своя школа, агентство — с плюсами и минусами), а затем «бац»: консалтинг как золотая антилопа. Все минусы убраны, математика дохода, чек от 150 тысяч. Продаёт идею консалтинга.</p>
+      </div>
+    </div>
+    <div class="rung">
+      <div class="lvl blue">3</div>
+      <div class="rcard">
+        <div class="rtitle">«Решение — консалтинг. А как это устроено?» <span class="b back">граница</span></div>
+        <div class="mono">«Хочу так. Что для этого нужно и как там зарабатываются деньги?»</div>
+        <p class="rsmall">Идея продана. С этого уровня персонализация значения не имеет — воронка универсальная. И с этого же уровня у тебя появляется тактика: начинаются скрипты Брансона.</p>
+      </div>
+    </div>
+    <div class="rung">
+      <div class="lvl green">Б</div>
+      <div class="rcard green">
+        <div class="rtitle">Бэкенд · везёт 3→4→5 <span class="b ok">скрипты есть</span></div>
+        <p class="rsmall">Как зарабатываются деньги в консалтинге, как работает воронка, как всё настраивается, как будет выстроено у него. Берёшь скрипты из DotCom Secrets (VSL, идеальный вебинар) и как лего собираешь статью из готовых блоков. Желаемое будущее продано, сомнения сняты.</p>
+      </div>
+    </div>
+    <div class="rung">
+      <div class="lvl green">5</div>
+      <div class="rcard green">
+        <div class="rtitle">Оффер → «Беру» <span class="b gold">Хормози</span></div>
+        <p class="rsmall">Предложение, от которого не отмахнуться, — по «$100M Offers». Сделка: личная работа, ты обучаешь — клиент внедряет.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card backc">
+    <p><b>Принцип связности, который ты сам сформулировал.</b> Каждая статья — подводка к следующей. Каждая следующая — логичное продолжение предыдущей. Это полноценная воронка — просто из статей, без единого видео.</p>
+  </div>
+
+  <h3>Математика дохода глазами аватара · месяц против месяца</h3>
+  <div class="vs">
+    <div class="card">
+      <p><b>Его месяц сейчас · «всё сам»</b></p>
+      <div class="mgrid">
+        <div class="mchip">клиент</div><div class="mchip">клиент</div><div class="mchip">клиент</div><div class="mchip">клиент</div>
+        <div class="mchip">клиент</div><div class="mchip">клиент</div><div class="mchip">клиент</div><div class="mchip">клиент</div>
+        <div class="mchip">клиент</div><div class="mchip">клиент</div><div class="mchip">клиент</div><div class="mchip">клиент</div>
+      </div>
+      <p style="font-size:14px;color:var(--muted)">Конвейер по среднему чеку рынка. Время и внимание съедены полностью, каждый клиент — обязательства и ведение. Потолок: больше физически не взять.</p>
+    </div>
+    <div class="card gold">
+      <p><b>Месяц с консалтингом · обещание Статьи №2</b></p>
+      <div class="gchip">150 000 ₽ · продажа №1</div>
+      <div class="gchip">150 000 ₽ · продажа №2 — база закрыта</div>
+      <p style="font-size:14px;color:var(--muted)">Два клиента вместо конвейера. Минимум обязательств, проекты руками не ведёшь. «Деньги другого качества»: тот же опыт — в десятки раз больше, миллион — спокойно достижимая планка.</p>
+    </div>
+  </div>
+  <p class="dnote">Это не прогноз и не цена твоей сделки — это визуализация обещания, которое Статья №2 даёт аватару. Слева цифр нет намеренно: у каждой профессии свой средний чек.</p>
+</section>
+
+<!-- ================= 06 АРХИТЕКТУРА ================= -->
+<section id="arch">
+  <div class="eyebrow">06 · Архитектура</div>
+  <h2>Много входов — один выход</h2>
+  <p class="sub">Главная конструктивная идея: персонализация на входе, универсальность на выходе. По форме это песочные часы.</p>
+
+  <svg class="viz" viewBox="0 0 360 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Песочные часы стратегии">
+    <defs><marker id="ah5" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#5d6b7a"/></marker><marker id="ahB5" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#4cc2ff"/></marker><marker id="ahG5" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#e8b64c"/></marker></defs>
+    <rect x="105" y="6" width="150" height="46" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.35)"/>
+    <text x="180" y="23" font-size="9.5" fill="#9aaab8" text-anchor="middle">пишешь руками</text>
+    <text x="180" y="41" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">2 тела + бэкенд + оффер</text>
+    <polygon points="105,52 255,52 344,118 16,118" fill="rgba(255,138,61,.07)" stroke="rgba(255,138,61,.45)" stroke-width="1"/>
+    <text x="180" y="92" font-size="9.5" fill="#ffd2b0" text-anchor="middle">нейросеть клонирует слоты под 10–20 аватаров</text>
+    <rect x="16" y="118" width="328" height="46" rx="6" fill="rgba(255,138,61,.16)" stroke="#ff8a3d" stroke-width="1.4"/>
+    <text x="180" y="138" font-size="13.5" font-weight="700" fill="#ffb27a" text-anchor="middle">до 400 точек входа</text>
+    <text x="180" y="155" font-size="9" fill="#ffd2b0" text-anchor="middle">10–20 аватаров × 20 дверей-заголовков</text>
+    <polygon points="16,164 344,164 250,230 110,230" fill="rgba(76,194,255,.07)" stroke="rgba(76,194,255,.45)" stroke-width="1"/>
+    <text x="180" y="202" font-size="9.5" fill="#bfe7ff" text-anchor="middle">весь трафик стекается в одно горлышко</text>
+    <rect x="110" y="230" width="140" height="46" rx="11" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width="1.4"/>
+    <text x="180" y="250" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1 бэкенд</text>
+    <text x="180" y="267" font-size="9" fill="#bfe7ff" text-anchor="middle">скрипты Брансона</text>
+    <line class="flow1" x1="180" y1="280" x2="180" y2="292" stroke="#4cc2ff" stroke-width="1.6" marker-end="url(#ahB5)"/>
+    <rect x="110" y="296" width="140" height="38" rx="10" fill="rgba(232,182,76,.12)" stroke="#e8b64c" stroke-width="1.4"/>
+    <text x="180" y="319" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">1 оффер · Хормози</text>
+    <text x="180" y="360" font-size="9.5" fill="#9aaab8" text-anchor="middle">дальше — сделки · цену своего консалтинга фиксируешь отдельно</text>
+  </svg>
+
+  <h3>Калькулятор масштаба — посчитай свой расклад</h3>
+  <div class="card">
+    <div class="clbl">Сколько аватаров</div>
+    <div class="pillrow" id="c2-a"></div>
+    <div class="clbl">Сколько дверей-заголовков на вход</div>
+    <div class="pillrow" id="c2-d"></div>
+    <div class="nums" style="margin-top:16px">
+      <div class="num front"><div class="bignum" id="n-rk">10</div><div class="nd">рекламных кампаний — по одной на аватара</div></div>
+      <div class="num front"><div class="bignum" id="n-st">20</div><div class="nd">статей фронтенда — клоны двух тел</div></div>
+      <div class="num gold"><div class="bignum" id="n-dv">200</div><div class="nd">дверей-заголовков на входе</div></div>
+      <div class="num back"><div class="bignum">1</div><div class="nd">бэкенд и оффер — на всех</div></div>
+    </div>
+    <p class="dnote">Рычаг всей конструкции: творческая работа конечна — 2 скелета, 2 тела, 1 бэкенд, 1 оффер. А точки входа масштабируются почти бесплатно: слоты + нейросети + дубли заголовков.</p>
+  </div>
+
+  <h3>Все элементы системы — сколько и почему</h3>
+  <div class="card">
+    <div class="trow"><div class="tk">Аватары</div><div class="tv"><b>10–20</b> · любой специалист-одиночка; добавляются по мере масштаба</div></div>
+    <div class="trow"><div class="tk">Рекламные кампании</div><div class="tv"><b>= аватарам</b> · отдельная РК на каждую профессию, персональный заход</div></div>
+    <div class="trow"><div class="tk">Статьи фронтенда</div><div class="tv"><b>2 × аватар</b> · Статья №1 (0→2) + Статья №2 (2→3), адаптации одного тела</div></div>
+    <div class="trow"><div class="tk">Двери-заголовки</div><div class="tv"><b>20 × вход</b> · один контент, разные заголовки и восприятия (/zagolovok-N)</div></div>
+    <div class="trow"><div class="tk">Бэкенд 3→5</div><div class="tv"><b>1</b> · универсален: после уровня 3 персонализация значения не имеет</div></div>
+    <div class="trow"><div class="tk">Оффер</div><div class="tv"><b>1</b> · по Хормози, общий для всех ниток</div></div>
+  </div>
+</section>
+
+<!-- ================= 07 МАШИНА ================= -->
+<section id="mach">
+  <div class="eyebrow">07 · Машина персонализации</div>
+  <h2>Два тела обслуживают двадцать аватаров</h2>
+  <p class="sub">Никакой общей рекламы «оказываешь услуги — тебе сюда»: человек должен узнать в статье себя — «чёрт, это вообще про меня». При этом не 20 текстов, а 2 тела со слотами.</p>
+
+  <h3>Анатомия адаптивной статьи</h3>
+  <div class="anat">
+    <div class="arow swp"><div class="aico">🔁</div><div><div class="at">Заголовок · слот</div><div class="ad">Подставляется профессия: фотограф → ведущий → маркетолог → юрист…</div></div></div>
+    <div class="arow swp"><div class="aico">🔁</div><div><div class="at">Сцена из жизни · слот</div><div class="ad">Один день аватара в деталях. Самый сильный блок узнавания — специфика сильная.</div></div></div>
+    <div class="arow fix"><div class="aico">🔒</div><div><div class="at">Логика ловушки · тело</div><div class="ad">Почему модель тупиковая — одинаково для всех профессий.</div></div></div>
+    <div class="arow fix"><div class="aico">🔒</div><div><div class="at">Математика потолка · тело</div><div class="ad">Лимит клиентов × средний чек = предел. Формула общая.</div></div></div>
+    <div class="arow swp"><div class="aico">🔁</div><div><div class="at">Примеры и детали · слот</div><div class="ad">Слова и ситуации из мира конкретного аватара.</div></div></div>
+    <div class="arow fix"><div class="aico">🔒</div><div><div class="at">Мост дальше · тело</div><div class="ad">Открытая петля и ссылка — без изменений.</div></div></div>
+  </div>
+
+  <svg class="viz" viewBox="0 0 360 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Машина персонализации">
+    <defs><marker id="ah3" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#5d6b7a"/></marker></defs>
+    <rect x="100" y="8" width="160" height="152" rx="12" fill="#121722" stroke="rgba(255,255,255,.2)"/>
+    <rect x="112" y="22" width="136" height="16" rx="4" fill="rgba(255,138,61,.16)" stroke="#ff8a3d" stroke-width=".7"/>
+    <text x="118" y="33.5" font-size="8.5" fill="#ffd2b0">заголовок · слот</text>
+    <rect x="112" y="44" width="136" height="16" rx="4" fill="rgba(255,138,61,.16)" stroke="#ff8a3d" stroke-width=".7"/>
+    <text x="118" y="55.5" font-size="8.5" fill="#ffd2b0">сцена из жизни · слот</text>
+    <rect x="112" y="66" width="136" height="16" rx="4" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <text x="118" y="77.5" font-size="8.5" fill="#bfe7ff">логика ловушки</text>
+    <rect x="112" y="88" width="136" height="16" rx="4" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <text x="118" y="99.5" font-size="8.5" fill="#bfe7ff">математика потолка</text>
+    <rect x="112" y="110" width="136" height="16" rx="4" fill="rgba(255,138,61,.16)" stroke="#ff8a3d" stroke-width=".7"/>
+    <text x="118" y="121.5" font-size="8.5" fill="#ffd2b0">примеры · слот</text>
+    <rect x="112" y="132" width="136" height="16" rx="4" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <text x="118" y="143.5" font-size="8.5" fill="#bfe7ff">мост дальше</text>
+    <text x="180" y="178" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Мастер-тело — пишешь руками один раз</text>
+    <line x1="180" y1="186" x2="180" y2="198" stroke="#5d6b7a" stroke-width="1.5"/>
+    <text x="180" y="212" font-size="9.5" fill="#9aaab8" text-anchor="middle">нейросеть переписывает только слоты</text>
+    <text x="180" y="224" font-size="9.5" fill="#9aaab8" text-anchor="middle">тело не трогает · ты только проверяешь</text>
+    <line class="flow1" x1="180" y1="232" x2="60" y2="248" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah3)"/>
+    <line class="flow1" x1="180" y1="232" x2="180" y2="248" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah3)"/>
+    <line class="flow1" x1="180" y1="232" x2="300" y2="248" stroke="#5d6b7a" stroke-width="1.5" marker-end="url(#ah3)"/>
+    <rect x="8" y="252" width="104" height="132" rx="10" fill="#121722" stroke="rgba(255,255,255,.16)"/>
+    <text x="60" y="268" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">Фотограф</text>
+    <line x1="20" y1="274" x2="100" y2="274" stroke="rgba(255,255,255,.12)"/>
+    <rect x="18" y="282" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="18" y="298" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="18" y="314" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="18" y="330" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="18" y="346" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="18" y="362" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="128" y="252" width="104" height="132" rx="10" fill="#121722" stroke="rgba(255,255,255,.16)"/>
+    <text x="180" y="268" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">Маркетолог</text>
+    <line x1="140" y1="274" x2="220" y2="274" stroke="rgba(255,255,255,.12)"/>
+    <rect x="138" y="282" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="138" y="298" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="138" y="314" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="138" y="330" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="138" y="346" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="138" y="362" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="248" y="252" width="104" height="132" rx="10" fill="#121722" stroke="rgba(255,255,255,.16)"/>
+    <text x="300" y="268" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">Юрист</text>
+    <line x1="260" y1="274" x2="340" y2="274" stroke="rgba(255,255,255,.12)"/>
+    <rect x="258" y="282" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="258" y="298" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="258" y="314" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="258" y="330" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <rect x="258" y="346" width="84" height="11" rx="3" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width=".8" stroke-dasharray="3 2"/>
+    <rect x="258" y="362" width="84" height="11" rx="3" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width=".7"/>
+    <text x="180" y="406" font-size="9.5" fill="#9aaab8" text-anchor="middle">оранжевый пунктир — слот, переписан ИИ · синее — тело, без изменений</text>
+    <text x="180" y="422" font-size="9.5" fill="#ffb27a" text-anchor="middle">+ ещё 7–17 аватаров той же машиной · аватар = вечер редактуры</text>
+  </svg>
+
+  <h3>Машина в действии — потрогай</h3>
+  <div class="card frontc">
+    <div class="avsw" data-avrow></div>
+    <div class="demoart">
+      <div class="dhead" id="d-head">Что обязан знать каждый фотограф в 2026 году</div>
+      <div class="dscene" id="d-scene">«Таскаешь оборудование по всей Москве, зависаешь на студиях. Съёмка закончилась, все разошлись — а ты ещё час собираешь технику. Половина камер в аренде, и вернуть их надо завтра к десяти…»</div>
+      <div class="dfix">🔒 Дальше идут блоки тела — логика ловушки, математика потолка, мост к Статье №2. Они не меняются ни для одного аватара.</div>
+    </div>
+    <p class="dnote">Жмёшь на аватара — меняется ровно то, что переписала бы нейросеть. Заметь: переключатель здесь и в шапке — один и тот же, выбор действует на всю страницу.</p>
+  </div>
+
+  <h3>Правило резиновых вариантов — для Статьи №2</h3>
+  <div class="card">
+    <p>Варианты решений во второй статье подбираются максимально адаптивные: свой курс, обучение новичков, партнёрство или услуга под ключ, своя студия или агентство. Каждый подходит и фотографу, и ведущему, и маркетологу — значит, при смене аватара эту часть почти не трогаем. У Статьи №2 специфика лёгкая, слотов минимум.</p>
+  </div>
+</section>
+
+<!-- ================= 08 ДВЕРИ ================= -->
+<section id="doors">
+  <div class="eyebrow">08 · Умножитель</div>
+  <h2>Двадцать дверей в одну комнату</h2>
+  <p class="sub">Заголовок — 80% успеха. Значит, на заголовках и масштабируемся: не 20 статей, а 1 статья × 20 заголовков.</p>
+
+  <svg class="viz" viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двадцать заголовков ведут в одну статью">
+    <rect x="18" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="32" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">1</text>
+    <rect x="51" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="65" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">2</text>
+    <rect x="84" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="98" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">3</text>
+    <rect x="117" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="131" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">4</text>
+    <rect x="150" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="164" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">5</text>
+    <rect x="183" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="197" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">6</text>
+    <rect x="216" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="230" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">7</text>
+    <rect x="249" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="263" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">8</text>
+    <rect x="282" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="296" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">9</text>
+    <rect x="315" y="12" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="329" y="25.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">10</text>
+    <rect x="18" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="32" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">11</text>
+    <rect x="51" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="65" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">12</text>
+    <rect x="84" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="98" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">13</text>
+    <rect x="117" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="131" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">14</text>
+    <rect x="150" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="164" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">15</text>
+    <rect x="183" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="197" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">16</text>
+    <rect x="216" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="230" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">17</text>
+    <rect x="249" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="263" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">18</text>
+    <rect x="282" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="296" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">19</text>
+    <rect x="315" y="42" width="28" height="20" rx="4" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width=".8"/><text x="329" y="55.5" font-size="7.5" fill="#ffd2b0" text-anchor="middle">20</text>
+    <g stroke="#ff8a3d" stroke-width="1" opacity=".32">
+      <line x1="32" y1="34" x2="180" y2="196"/><line x1="65" y1="34" x2="180" y2="196"/><line x1="98" y1="34" x2="180" y2="196"/><line x1="131" y1="34" x2="180" y2="196"/><line x1="164" y1="34" x2="180" y2="196"/><line x1="197" y1="34" x2="180" y2="196"/><line x1="230" y1="34" x2="180" y2="196"/><line x1="263" y1="34" x2="180" y2="196"/><line x1="296" y1="34" x2="180" y2="196"/><line x1="329" y1="34" x2="180" y2="196"/>
+      <line x1="32" y1="64" x2="180" y2="196"/><line x1="65" y1="64" x2="180" y2="196"/><line x1="98" y1="64" x2="180" y2="196"/><line x1="131" y1="64" x2="180" y2="196"/><line x1="164" y1="64" x2="180" y2="196"/><line x1="197" y1="64" x2="180" y2="196"/><line x1="230" y1="64" x2="180" y2="196"/><line x1="263" y1="64" x2="180" y2="196"/><line x1="296" y1="64" x2="180" y2="196"/><line x1="329" y1="64" x2="180" y2="196"/>
+    </g>
+    <path d="M174,196 L186,196 L180,206 Z" fill="#ff8a3d"/>
+    <rect x="92" y="210" width="176" height="50" rx="12" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width="1.5"/>
+    <text x="180" y="231" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">СТАТЬЯ №1</text>
+    <text x="180" y="248" font-size="9" fill="#ffd2b0" text-anchor="middle">одно контентное тело</text>
+    <text x="180" y="282" font-size="9.5" fill="#9aaab8" text-anchor="middle">разные двери — одна комната</text>
+    <text x="180" y="295" font-size="9.5" fill="#9aaab8" text-anchor="middle">сильные заголовки масштабируешь, слабые отключаешь</text>
+  </svg>
+
+  <div class="card">
+    <p><b>Механика.</b> Дверь — не отдельная промежуточная страница. Это сама Статья №1, задублированная 20 раз с разными заголовками: технически путь через слэш /zagolovok-01…20 или поддомен. Под каждый заголовок — своё объявление в рекламе.</p>
+    <p><b>Зачем.</b> Разные заголовки — разные крючки восприятия: боль, любопытство, выгода. Холодный трафик сам покажет, какая дверь работает, — без единой правки внутри статьи.</p>
+  </div>
+</section>
+
+<!-- ================= 09 ДОП-ВХОД ================= -->
+<section id="cold">
+  <div class="eyebrow">09 · Доп-стратегия</div>
+  <h2>Формировать спрос самому</h2>
+  <p class="sub">Вторая идея, которую ты держал в голове и не мог увидеть. Это не вторая система — это дополнительные входы в ту же лестницу.</p>
+
+  <div class="q">Все дерутся за горячие 3% — тех, кто уже ищет. Ты заходишь к остальным 97% через интерес, а не через спрос: кликбейт-тема → статья сеет зерно → человек сам оказывается в воронке, не заметив, как начал подниматься.<span class="qs">логика холодного захода</span></div>
+
+  <svg class="viz" viewBox="0 0 360 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Поле рынка: 3% и 97%">
+    <defs><marker id="ahC" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#4cc2ff"/></marker></defs>
+    <rect x="14" y="10" width="332" height="142" rx="14" fill="rgba(76,194,255,.08)" stroke="#4cc2ff" stroke-width="1.2"/>
+    <text x="180" y="50" font-size="15" font-weight="800" fill="#8fd9ff" text-anchor="middle">97% · холодные</text>
+    <text x="180" y="72" font-size="10" fill="#bfe7ff" text-anchor="middle">ничего не ищут, листают ленту — спрос им никто не сформировал</text>
+    <text x="180" y="96" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Твоё поле</text>
+    <text x="180" y="128" font-size="9.5" fill="#9aaab8" text-anchor="middle">цепляем интересом, не спросом</text>
+    <rect x="14" y="160" width="332" height="32" rx="9" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.25)"/>
+    <text x="180" y="180" font-size="9.5" fill="#9aaab8" text-anchor="middle"><tspan fill="#ff9b9b" font-weight="800">✕</tspan> 3% · горячие, уже ищут — не идём: тут дерутся все бюджеты</text>
+    <line class="flow1" x1="180" y1="152" x2="180" y2="152" stroke="none"/>
+    <text x="180" y="212" font-size="10" font-weight="700" fill="#ffd2b0" text-anchor="middle">ловим через ~20 кликбейт-тем</text>
+    <rect x="16" y="222" width="104" height="26" rx="8" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1"/>
+    <text x="68" y="239" font-size="8.5" fill="#ff9b9b" text-anchor="middle">«обязан знать»</text>
+    <rect x="128" y="222" width="104" height="26" rx="8" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1"/>
+    <text x="180" y="239" font-size="8.5" fill="#ff9b9b" text-anchor="middle">«3 причины»</text>
+    <rect x="240" y="222" width="104" height="26" rx="8" fill="rgba(255,93,93,.10)" stroke="#ff5d5d" stroke-width="1"/>
+    <text x="292" y="239" font-size="8.5" fill="#ff9b9b" text-anchor="middle">+ ещё ~18 тем</text>
+    <line class="flow1" x1="68" y1="250" x2="172" y2="276" stroke="#4cc2ff" stroke-width="1.5" marker-end="url(#ahC)"/>
+    <line class="flow1" x1="180" y1="250" x2="180" y2="276" stroke="#4cc2ff" stroke-width="1.5" marker-end="url(#ahC)"/>
+    <line class="flow1" x1="292" y1="250" x2="188" y2="276" stroke="#4cc2ff" stroke-width="1.5" marker-end="url(#ahC)"/>
+    <rect x="48" y="280" width="264" height="42" rx="11" fill="rgba(76,194,255,.13)" stroke="#4cc2ff" stroke-width="1.4"/>
+    <text x="180" y="298" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">ТА ЖЕ ВОРОНКА · не вторая система</text>
+    <text x="180" y="314" font-size="9" fill="#bfe7ff" text-anchor="middle">тема-статья = ещё одна Статья №1 · читатель выходит на уровень 2</text>
+  </svg>
+
+  <h3>Твои формулы заходов (из ~20 в голове)</h3>
+  <div class="card">
+    <div class="ex">«Что обязан знать каждый <b>[фотограф]</b> в 2026 году» — заход через важность и страх отстать.</div>
+    <div class="ex">«<b>[Фотограф]</b> — это призвание. Иначе как можно терпеть ЭТО?» — заходит усмехнуться, а внутри узнаёт своё «терплю».</div>
+    <div class="ex">«Как изменится жизнь <b>[маркетологов]</b> из-за <b>[актуальной проблемы]</b> в 2026» — заход через новостной повод и закон.</div>
+    <div class="ex">«Что случится с профессией <b>[юриста]</b> в 2026 из-за <b>[закона]</b>» — тревога за будущее профессии.</div>
+    <div class="ex">«3 причины, почему <b>[дизайнер]</b> никогда не заработает на машину и квартиру» — самый прямой заход во врага бытовым языком.</div>
+  </div>
+
+  <h3>Конструктор — собери дверь сам</h3>
+  <div class="card">
+    <div class="clbl">Формула</div>
+    <div class="pillrow" id="c-f"></div>
+    <div class="clbl">Аватар · синхронизирован со всей страницей</div>
+    <div class="pillrow" data-avrow></div>
+    <div class="cres" id="c-res"></div>
+    <p class="dnote">Каждая комбинация — отдельная дверь в одну и ту же воронку. Один скрипт Статьи №1 откроет все ~20 тем разом: пишется один раз — и для основной воронки, и для всех тем-дверей. План: выбрать тему → 5–10 заголовков → одна адаптивная статья со слотами.</p>
+  </div>
+</section>
+
+<!-- ================= 10 СКЕЛЕТЫ ================= -->
+<section id="sk">
+  <div class="eyebrow gold">10 · Недостающее звено</div>
+  <h2>Скелеты Статьи №1 и Статьи №2</h2>
+  <p class="sub">Единственный раздел, где я не только структурирую, но и предлагаю — ты разрешил докручивать. Здесь ровно то, чего не хватало: скрипт «где что написать» для уровней 0→2 и 2→3, собранный из твоих же смыслов в духе Брансона. Блоки, взятые из твоего рассказа, помечены «из твоего рассказа»; два добавленных от себя — честно помечены «моё предложение». Не догма: переставляй и выкидывай.</p>
+
+  <div class="card gold">
+    <p><b>Это интерактивный Шаг 0.</b> Тапай по блоку, на который у тебя уже есть смысл, — он позеленеет, счётчик внизу посчитает. Разложить смыслы по блокам — час работы, и это конец трёх месяцев: дальше у каждого вечера будет конкретный маленький блок, а не «надо наконец сесть и написать».</p>
+  </div>
+
+  <h3>Скелет Статьи №1 · уровни 0→2 · «Имя врага»</h3>
+  <div class="skwrap" data-sk="1">
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">1</div><h4>Дверь: заголовок</h4><span class="swap s1">🔁 слот</span></div>
+      <span class="lbl">Задача</span><p>Один из 20. Цепляет любопытство или боль, обещает разговор про его жизнь, а не про твой продукт.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Что обязан знать каждый <span class="slot" data-slot="nom">фотограф</span> в 2026 году»</div>
+      <span class="att yours">← из твоего рассказа: банк идей-заголовков (раздел 09)</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">2</div><h4>Идентификация: сцена из жизни</h4><span class="swap s1">🔁 слот</span></div>
+      <span class="lbl">Задача</span><p>Картинка его дня в деталях — чтобы внутри щёлкнуло «это про меня». Без выводов и морали, просто узнаваемая жизнь.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex" id="sk-scene">«Таскаешь оборудование по всей Москве, зависаешь на студиях. Съёмка закончилась, все разошлись — а ты ещё час собираешь технику. Половина камер в аренде, и вернуть их надо завтра к десяти…»</div>
+      <span class="att yours">← из твоего рассказа: специфика аватара</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">3</div><h4>Признание силы</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Он молодец: навык настоящий, результаты есть, зарабатывает нормально. Читатель не должен защищаться от статьи — врагом будет не он, а модель.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Ты хорош в своём деле — иначе у тебя не было бы клиентов вообще. Проблема не в этом.»</div>
+      <span class="att mine">+ моё предложение: опирается на твоё «он нормально зарабатывает», но как отдельный ход в рассказе его не было</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">4</div><h4>Поворот: вопрос, который он сам себе задаёт</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Присоединиться к его мысли «было бы неплохо побольше клиентов» — и развернуть: а что, если больше клиентов не решит ничего?</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Окей, представь: заявок стало вдвое больше. Куда ты их поставишь в календаре? Вот именно.»</div>
+      <span class="att yours">← из твоего рассказа: единственная мысль аватара на уровне 0</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">5</div><h4>Имя врага</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Назвать злодея одной фразой. С этого момента у проблемы есть имя, и читатель видит её отдельно от себя.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Это тупиковая модель „всё делаю сам“: деньги навсегда привязаны к твоим рукам и твоим часам.»</div>
+      <span class="att yours">← из твоего рассказа: «дать имя этому врагу, этому злодею»</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">6</div><h4>Математика потолка</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Доказать цифрами. Два ограничителя: лимит клиентов в месяц × средний чек по рынку = потолок дохода. Посчитать прямо на его профессии; график из раздела 03 — сюда.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«8 проектов × 40 000 ₽ = 320 000. Это не план на рост. Это предел, выше которого модель не пускает.»</div>
+      <span class="att yours">← из твоего рассказа: «логика, математика, цифры»</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">7</div><h4>Примеры из жизни: знакомые сценарии</h4><span class="swap s1">🔁 слот</span></div>
+      <span class="lbl">Задача</span><p>Закрыть возражения «подниму чек» и «возьму больше проектов» и показать потолок на дистанции лет: отпуск = ноль дохода, болезнь = минус клиенты.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Знакомый поднял цены на треть. Через два месяца вернул обратно: рынок проголосовал ногами.»</div>
+      <span class="att yours">← из твоего рассказа: «примеры из жизни привести»</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">8</div><h4>Кивок-фиксация: «дело не во мне — дело в модели»</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Снять вину и закрепить осознание: он не ленивый и не плохой специалист — он в модели с потолком. Уровень 2 достигнут.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Ты не плохо работаешь. Ты отлично работаешь внутри модели, у которой есть потолок. Это разные вещи.»</div>
+      <span class="att yours">← из твоего рассказа: «чтобы человек подумал: блин, да, действительно у меня есть проблема»</span>
+    </div>
+
+    <div class="blk">
+      <div class="blkhead"><div class="bnum">9</div><h4>Мост в Статью №2</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Открытая петля: не ответить на вопрос, а пообещать ответ. Подводка обещает обзор решений, не продажу.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Раз дело в модели — модель можно поменять. Какие вообще есть варианты для <span class="slot" data-slot="genSg">фотографа</span> — разобрал тут →»</div>
+      <span class="att yours">← из твоего рассказа: «каждая статья — подводка к следующей»</span>
+    </div>
+
+    <div class="cntbar"><span>Шаг 0 · смыслы разложены</span><span class="cv"><span id="sk1-cnt">0</span> из 9</span></div>
+  </div>
+
+  <h3>Скелет Статьи №2 · уровень 2→3 · «Золотая антилопа»</h3>
+  <div class="skwrap" data-sk="2">
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">1</div><h4>Рекап врага</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Два-три абзаца: напомнить потолок модели — для пришедших с любой двери и с холодного захода. Коротко: враг уже назван в Статье №1.</p>
+      <span class="att yours">← связка со Статьёй №1</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">2</div><h4>Критерии честного выбора</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Зафиксировать рамку: ищем способ зарабатывать больше на тех же знаниях и опыте — без новой профессии, без вложений в оборудование, без «начать жизнь заново». Рамка потом сама отсеет слабые варианты.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Сравнивать будем по-честному: ничего не покупаем, никуда не переучиваемся — только то, что у тебя уже есть.»</div>
+      <span class="att yours">← из твоего рассказа: «на тех же знаниях, не меняя ничего»</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">3</div><h4>Варианты с плюсами и минусами</h4><span class="swap s0">🔒 тело · резиновые</span></div>
+      <span class="lbl">Задача</span><p>Честный обзор — каждый вариант подходит любому аватару:</p>
+      <p><b>Свой курс.</b> + масштаб, записал один раз · − производство, прогревы, дешёвый чек, нужен постоянный трафик, доходимость.</p>
+      <p><b>Обучение новичков / своя школа.</b> + спрос есть всегда · − учить с нуля долго и тяжело, ответственность, по сути отдельный бизнес.</p>
+      <p><b>Партнёрство / услуга под ключ.</b> + выше чек за комплекс · − делишь деньги, зависишь от партнёра, всё ещё пашешь руками.</p>
+      <p><b>Студия / агентство.</b> + снят лимит твоих часов · − это менеджмент: найм, контроль, зарплаты. Другая профессия.</p>
+      <span class="att yours">← из твоего рассказа: твой список вариантов</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">4</div><h4>Поворот: «есть ещё один вариант»</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Твоё «бац»: вариант, о котором почти никто из специалистов не думает, потому что считает его «не для себя».</p>
+      <span class="att yours">← из твоего рассказа: «а потом — бац — подкидываю»</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">5</div><h4>Золотая антилопа: консалтинг</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Описать максимально круто и подробно — после честного разбора остальных это выглядит выводом, а не рекламой.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Консалтинг — это когда ты помогаешь таким же специалистам прийти к результату, к которому сам уже пришёл. Не учишь профессии с нуля — ведёшь коллегу по дороге, которую уже прошёл.»</div>
+      <span class="att yours">← из твоего рассказа: твоя подача консалтинга</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">6</div><h4>Снятие минусов по одному</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Все минусы вариантов 1–4 у консалтинга убраны: нет производства курса и прогревов; не учить с нуля — клиенты уже в теме; не нужна команда; высокий чек и классные клиенты; минимум обязательств.</p>
+      <span class="att yours">← из твоего рассказа: «все минусы убраны, в нём только плюсы»</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">7</div><h4>Математика дохода</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Чек от 150 000 ₽. Две продажи в месяц — вся база по финансам закрыта. В десятки раз больше, чем в услугах; миллион — спокойно достижимая планка. Сравнить с его месяцем: конвейер против двух сделок. «Деньги другого качества».</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Два клиента по 150 000 — и месяц закрыт. Столько же ты сейчас зарабатываешь конвейером проектов и без выходных.»</div>
+      <span class="att yours">← из твоего рассказа: твоя математика дохода</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">8</div><h4>Образ будущего</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Дать почувствовать жизнь после перехода: неделя консультанта — несколько созвонов с взрослыми коллегами, никаких проектов руками, свободный календарь. Желание сильнее логики.</p>
+      <span class="att yours">← из твоего рассказа: «продать желаемое будущее»</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">9</div><h4>Прививка от главного сомнения</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>«А у меня купят? Я же не гуру.» Ответ из твоей же логики: ты продаёшь не статус, а пройденный путь; клиенты — такие же специалисты, у которых эта проблема уже болит.</p>
+      <span class="att mine">+ моё предложение: такого хода в рассказе не было; построено на твоём «работаешь только с теми, у кого уже есть эта проблема»</span>
+    </div>
+
+    <div class="blk bb">
+      <div class="blkhead"><div class="bnum">10</div><h4>Мост в бэкенд</h4><span class="swap s0">🔒 тело</span></div>
+      <span class="lbl">Задача</span><p>Открытая петля на уровень 3 — туда, где уже ждут скрипты Брансона.</p>
+      <span class="lbl">Пример</span>
+      <div class="ex">«Как это устроено изнутри — откуда клиенты, как выстроена система, что нужно, чтобы начать, — разобрал тут →»</div>
+      <span class="att yours">← граница фронтенд/бэкенд из раздела 06</span>
+    </div>
+
+    <div class="cntbar"><span>Шаг 0 · смыслы разложены</span><span class="cv"><span id="sk2-cnt">0</span> из 10</span></div>
+  </div>
+
+  <div class="card backc">
+    <p><b>Бэкенд: единственный нюанс там.</b> Скрипты у Брансона есть, но методологии микса нет — что взять из VSL, что из идеального вебинара, что из воронок. Сейчас это будет экспромт. Это проблема другого порядка (есть на что опираться), и решается она один раз: собрать микс и зафиксировать как свой канонический скрипт бэкенда — шаг 3 плана.</p>
+  </div>
+</section>
+
+<!-- ================= 11 ПЛАН ================= -->
+<section id="plan">
+  <div class="eyebrow gold">11 · Старт</div>
+  <h2>Пилотная нитка: десять ворот</h2>
+  <p class="sub">План, который превращает «запустить стратегию» (страшно и огромно) в цепочку задач размером с вечер. Сначала три принципа, потом ворота: на следующий шаг пускает только критерий «готово, когда».</p>
+
+  <div class="card"><p><b>П1 · Сначала скелет, потом текст.</b> Никогда не открывай пустой документ — открывай скелет и заполняй блоки. Это тот же механизм, который делает скрипты Брансона рабочими, просто распространённый на твои ранние уровни.</p></div>
+  <div class="card"><p><b>П2 · Одна нитка, потом тираж.</b> Первый проход — один аватар и вся нитка целиком: от рекламы до оффера. Не пиши на десять аватаров сразу — масштабирование это редактура слотов и нейросеть, а не творчество. Тиражировать имеет смысл только проверенную нитку.</p></div>
+  <div class="card"><p><b>П3 · От смыслов к блокам.</b> Список смыслов у тебя уже есть. Работа над статьёй — не «писать с нуля», а раскладывать готовое по блокам скелета и дописывать связки. Это совсем другая по тяжести задача.</p></div>
+
+  <div class="card gold">
+    <p><b>★ Пилотный аватар — маркетолог / спец по рекламе.</b> Твоя родная ниша: ты сам был этим аватаром, фактура его дня у тебя из первых рук, и первые клиенты на консалтинг пришли именно оттуда. Для пилота важны скорость и достоверность — здесь они максимальны. Фотографа и остальных подключишь на тираже.</p>
+  </div>
+
+  <p class="dnote" style="margin:14px 0 18px">Ворота можно отмечать тапом — прогресс живёт, пока страница открыта.</p>
+
+  <div class="clbl">Пишем фронтенд · скриптов нет — создаём их здесь</div>
+
+  <div class="step gate">
+    <div class="snum">0</div>
+    <div class="scard"><b>Скелеты Статьи №1 и №2</b>
+      <p>Каркас вместо пустого листа: пройди раздел 10 и разложи свой список смыслов по блокам. Час работы — и конец трёх месяцев.</p>
+      <div class="gwhen">Готово, когда: на каждый блок скелета знаешь, какой смысл туда ляжет.</div>
+    </div>
+  </div>
+
+  <div class="step gate">
+    <div class="snum">1</div>
+    <div class="scard"><b>Статья №1 · уровни 0→2</b>
+      <p>Сцена из жизни, имя врага, математика потолка — по скелету, блок за блоком, на пилотном аватаре.</p>
+      <div class="gwhen">Готово, когда: знакомый из этой профессии читает и говорит «это про меня».</div>
+    </div>
+  </div>
+
+  <div class="step gate">
+    <div class="snum">2</div>
+    <div class="scard"><b>Статья №2 · уровень 2→3</b>
+      <p>Честные варианты → «бац» → золотая антилопа → математика: чек от 150 000 ₽, две продажи — база закрыта.</p>
+      <div class="gwhen">Готово, когда: после чтения хочется спросить «а как это устроено?».</div>
+    </div>
+  </div>
+
+  <div class="clbl">Собираем бэкенд · скрипты есть: Брансон + Хормози</div>
+
+  <div class="step gate">
+    <div class="snum">3</div>
+    <div class="scard"><b>Канон микса — один раз</b>
+      <p>Письменно зафиксировать: что берём из VSL, что из идеального вебинара, что из воронок, в каком порядке блоки. Больше никаких экспромтов.</p>
+      <div class="gwhen">Готово, когда: порядок блоков записан как твой канонический скрипт бэкенда.</div>
+    </div>
+  </div>
+
+  <div class="step gate">
+    <div class="snum">4</div>
+    <div class="scard"><b>Бэкенд · уровни 3→5</b>
+      <p>Как устроен консалтинг изнутри, желаемое будущее, снятие сомнений — собираешь по канону, как конструктор лего.</p>
+      <div class="gwhen">Готово, когда: текст доводит до места, где сам просится оффер.</div>
+    </div>
+  </div>
+
+  <div class="step gate">
+    <div class="snum">5</div>
+    <div class="scard"><b>Оффер по Хормози</b>
+      <p>Твоя зона уверенности — «тут мне объяснять не надо». Собрать и вшить в финал бэкенда.</p>
+      <div class="gwhen">Готово, когда: оффер стоит в конце бэкенда и от него неловко отмахнуться.</div>
+    </div>
+  </div>
+
+  <div class="clbl">Нитка в бою · первый живой трафик</div>
+
+  <div class="step gate">
+    <div class="snum">6</div>
+    <div class="scard"><b>Двадцать дверей</b>
+      <p>Одна Статья №1 — двадцать заголовков: /zagolovok-01…20. Контент один, восприятий двадцать.</p>
+      <div class="gwhen">Готово, когда: каждая дверь открывается и ведёт дальше по нитке.</div>
+    </div>
+  </div>
+
+  <div class="step gate">
+    <div class="snum">7</div>
+    <div class="scard"><b>Реклама на пилота</b>
+      <p>РК → дверь → Статья №1 → Статья №2 → бэкенд → оффер. Если нитка буксует — чинить слабый блок и снова в бой, а не строить новую систему.</p>
+      <div class="gwhen">Готово, когда: живой трафик идёт и видно, на каком блоке он останавливается.</div>
+    </div>
+  </div>
+
+  <div class="clbl">Масштаб · только после доказанной нитки</div>
+
+  <div class="step gate">
+    <div class="snum">8</div>
+    <div class="scard"><b>Тираж аватаров</b>
+      <p>Слоты + нейросеть: фотограф, ведущий, авитолог — по одному. Тело не трогаем, меняются заголовок и сцены.</p>
+      <div class="gwhen">Готово, когда: новый аватар — это вечер редактуры, а не творчество.</div>
+    </div>
+  </div>
+
+  <div class="step gate">
+    <div class="snum">9</div>
+    <div class="scard"><b>Тематические заходы</b>
+      <p>Кликбейт-темы тем же скелетом Статьи №1 — дополнительный холодный вход в ту же воронку, не вторая система.</p>
+      <div class="gwhen">Готово, когда: первая тема льёт холодный трафик в существующую лестницу.</div>
+    </div>
+  </div>
+
+  <div class="cntbar"><span>Ворота пройдены</span><span class="cv"><span id="g-cnt">0</span> из 10</span></div>
+
+  <div class="card">
+    <p><b>⚠ Правило против залипания.</b> Поймал себя на «не знаю, как начать» — значит, опять открыл пустой лист вместо скелета. Вернись к воротам 0: найди блок, на который смысл уже есть, и заполни только его. Порядок блоков не важен — важно, что каждый блок маленький.</p>
+  </div>
+</section>
+
+<!-- ================= 12 ГЛОССАРИЙ ================= -->
+<section id="gloss">
+  <div class="eyebrow">12 · Словарь</div>
+  <h2>Твоя система, названная по именам</h2>
+  <p class="sub">Термины, которыми ты говоришь о стратегии, — зафиксированы, чтобы в любом следующем разговоре (со мной, с подрядчиком, с самим собой) слова значили одно и то же.</p>
+
+  <div class="gloss">
+    <div class="gcard"><b>Лестница Ханта</b><p>Уровни осознанности 0–5 относительно твоего продукта: от «у меня нет проблемы» до «беру». Каркас всей воронки.</p></div>
+    <div class="gcard"><b>Аватар</b><p>Профессия клиента: фотограф, маркетолог, ведущий… Специалист-одиночка, чей навык = его бизнес. Не предприниматель.</p></div>
+    <div class="gcard"><b>Враг (злодей)</b><p>Тупиковая модель «всё делаю сам»: лимит клиентов × потолок чека. То, чему Статья №1 даёт имя.</p></div>
+    <div class="gcard"><b>Золотая антилопа</b><p>Подача консалтинга в Статье №2: вариант, в котором сняты минусы остальных путей и остались одни плюсы.</p></div>
+    <div class="gcard"><b>Фронтенд</b><p>Персонализированная часть воронки: Статья №1 (0→2) и Статья №2 (2→3). По паре на каждого аватара.</p></div>
+    <div class="gcard"><b>Бэкенд</b><p>Универсальная часть: статьи уровней 3→5 + оффер. Одна для всех аватаров, собирается по Брансону и Хормози.</p></div>
+    <div class="gcard"><b>Дверь</b><p>Один из ~20 заголовков, ведущих в одну и ту же статью (/zagolovok-N). Контент один — восприятий двадцать.</p></div>
+    <div class="gcard"><b>Тематический заход</b><p>Кликбейт-тема («Что обязан знать каждый [профессия] в 2026»), открывающая доп. вход в ту же воронку с самого холодного трафика.</p></div>
+    <div class="gcard"><b>Слот</b><p>Заменяемое место в теле статьи (профессия, сцена из жизни), которое нейросеть адаптирует под аватара без переписывания текста.</p></div>
+    <div class="gcard"><b>Пилотная нитка</b><p>Полный путь одного аватара: РК → дверь → Статья №1 → Статья №2 → бэкенд → оффер. Сначала одна нитка в бою, потом тираж.</p></div>
+  </div>
+</section>
+
+<!-- ================= 13 ИТОГ ================= -->
+<section id="sum">
+  <div class="eyebrow gold">13 · Итог</div>
+  <h2>Что есть — и что делать сегодня</h2>
+  <p class="sub">Короткая сверка перед стартом: посмотри, как мало на самом деле не хватало.</p>
+
+  <div class="vs">
+    <div class="card">
+      <p><b style="color:#7fe0a8">✓ Что у тебя уже есть</b></p>
+      <p>Цельная стратегия: лестница, фронтенд и бэкенд, двери. Точное определение клиента и его врага. Список смыслов для Статьи №1. Скрипты Брансона на уровни 3–5 и метод Хормози на оффер. Около двадцати тем для холодного входа. И своя история как фактура для статей — её не надо выдумывать.</p>
+    </div>
+    <div class="card">
+      <p><b style="color:#ffb27a">→ Чего не хватало — теперь есть</b></p>
+      <p>Скелет Статьи №1 и скелет Статьи №2 — раздел 10, оба интерактивные. Канон микса для бэкенда — ворота 3. И порядок действий — десять ворот с критериями «готово, когда» в разделе 11.</p>
+    </div>
+  </div>
+
+  <a class="cta" href="#sk">Шаг №1 — сегодня: открой скелеты и разложи смыслы по блокам · час работы →</a>
+
+  <div class="card gold">
+    <p><b>Суть одним абзацем.</b> Ты три месяца не мог начать не потому, что стратегия сырая, — она собрана и сходится. Не хватало «делай раз» на первые ступени лестницы: Брансон начинается с третьей, а у нулевой и второй скрипта не было ни у кого. Теперь он есть. Открой скелет, заполни один маленький блок — и у каждого вечера будет конкретная задача вместо «надо наконец сесть и написать».</p>
+  </div>
+
+  <footer>Рабочий документ · карта запуска консалтинга · собрано из твоего потока мыслей, без сокращений · июнь 2026</footer>
+</section>
+
+</div>
+
+<a id="top" href="#" aria-label="Наверх">↑</a>
+
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* кнопка наверх + полоса прогресса */
+var t=document.getElementById('top');
+var pr=document.getElementById('prog');
+function onScroll(){
+  var on=scrollY>700;
+  t.style.opacity=on?'1':'0';
+  t.style.pointerEvents=on?'auto':'none';
+  var h=document.documentElement;
+  pr.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* появление секций при прокрутке */
+if(!rm && 'IntersectionObserver' in window){
+  var secs=document.querySelectorAll('section');
+  secs.forEach(function(s){s.classList.add('rev')});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}});
+  },{threshold:.05});
+  secs.forEach(function(s){io.observe(s)});
+}
+
+/* подсветка активного пункта навигации */
+var navEl=document.querySelector('nav');
+var links={};
+document.querySelectorAll('nav a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+if('IntersectionObserver' in window){
+  var io2=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var a=links[e.target.id];
+        if(a){
+          document.querySelectorAll('nav a.act').forEach(function(x){x.classList.remove('act')});
+          a.classList.add('act');
+          navEl.scrollTo({left:a.offsetLeft-90,behavior:rm?'auto':'smooth'});
+        }
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('section[id]').forEach(function(s){io2.observe(s)});
+}
+
+/* ===== аватар-движок: один выбор — вся страница ===== */
+var AV=[
+ {n:'Фотограф',nom:'фотограф',genPl:'фотографов',genSg:'фотографа',
+  s:'«Таскаешь оборудование по всей Москве, зависаешь на студиях. Съёмка закончилась, все разошлись — а ты ещё час собираешь технику. Половина камер в аренде, и вернуть их надо завтра к десяти…»'},
+ {n:'Ведущий',nom:'ведущий',genPl:'ведущих',genSg:'ведущего',
+  s:'«Суббота — свадьба, воскресенье — юбилей. Голос сел, тайминг горит, диджей опаздывает. А в понедельник — обзвон площадок и согласования сценариев на месяц вперёд…»'},
+ {n:'Маркетолог',nom:'маркетолог',genPl:'маркетологов',genSg:'маркетолога',
+  s:'«Созвоны в Zoom, где клиенту опять что-то доказываешь, чтобы он купил. Потом рекламный кабинет: ставки, настройки, креативы, заходы. И так по кругу — проект за проектом…»'},
+ {n:'Дизайнер',nom:'дизайнер',genPl:'дизайнеров',genSg:'дизайнера',
+  s:'«Седьмая итерация логотипа, потому что “жене не зашло”. Правки ночью, дедлайн был вчера, а на собственное портфолио времени нет уже год…»'},
+ {n:'Авитолог',nom:'авитолог',genPl:'авитологов',genSg:'авитолога',
+  s:'«Сто объявлений руками, перезаливы, блокировки кабинетов. В одиннадцать вечера клиент пишет: “а чего просмотры упали?” — и ты снова открываешь ноутбук…»'},
+ {n:'Юрист',nom:'юрист',genPl:'юристов',genSg:'юриста',
+  s:'«Договоры до полуночи, консультации “на пять минут”, которые съедают час. Заседание перенесли — а аренду офиса никто не переносил…»'}
+];
+var ai=0, fi=0;
+
+var rows=document.querySelectorAll('[data-avrow]');
+rows.forEach(function(row){
+  AV.forEach(function(a,i){
+    var b=document.createElement('button');
+    b.className='avbtn'+(i===0?' on':'');
+    b.textContent=a.n;
+    b.addEventListener('click',function(){setAvatar(i)});
+    row.appendChild(b);
+  });
+});
+
+function swapText(el,txt){
+  if(!el)return;
+  if(rm){el.textContent=txt;return}
+  el.classList.add('fadeout');
+  setTimeout(function(){el.textContent=txt;el.classList.remove('fadeout')},160);
+}
+
+var dh=document.getElementById('d-head');
+var ds=document.getElementById('d-scene');
+var ss=document.getElementById('sk-scene');
+
+function setAvatar(i){
+  ai=i;
+  var a=AV[i];
+  rows.forEach(function(row){
+    Array.prototype.forEach.call(row.children,function(b,j){b.classList.toggle('on',j===i)});
+  });
+  swapText(dh,'Что обязан знать каждый '+a.nom+' в 2026 году');
+  swapText(ds,a.s);
+  swapText(ss,a.s);
+  document.querySelectorAll('[data-slot]').forEach(function(el){
+    var k=el.getAttribute('data-slot');
+    if(a[k])swapText(el,a[k]);
+  });
+  drawDoor();
+}
+
+/* конструктор дверей */
+var F=[
+ {n:'обязан знать',f:function(a){return 'Что обязан знать каждый '+a.nom+' в 2026 году'}},
+ {n:'призвание',f:function(a){return a.n+' — это призвание. Иначе как можно терпеть ЭТО?'}},
+ {n:'жизнь изменится',f:function(a){return 'Как изменится жизнь '+a.genPl+' из-за нового закона в 2026 году'}},
+ {n:'что случится',f:function(a){return 'Что случится с профессией '+a.genSg+' в 2026 году'}},
+ {n:'3 причины',f:function(a){return '3 причины, почему '+a.nom+' никогда не заработает на машину и квартиру'}}
+];
+var cf=document.getElementById('c-f');
+var cres=document.getElementById('c-res');
+if(cf){
+  F.forEach(function(o,i){
+    var b=document.createElement('button');
+    b.className='avbtn'+(i===0?' on':'');
+    b.textContent=o.n;
+    b.addEventListener('click',function(){
+      fi=i;
+      Array.prototype.forEach.call(cf.children,function(x,j){x.classList.toggle('on',j===i)});
+      drawDoor();
+    });
+    cf.appendChild(b);
+  });
+}
+function drawDoor(){
+  if(!cres)return;
+  swapText(cres,'«'+F[fi].f(AV[ai])+'»');
+}
+drawDoor();
+
+/* калькулятор масштаба */
+var cA=10,cD=20;
+var nrk=document.getElementById('n-rk');
+var nst=document.getElementById('n-st');
+var ndv=document.getElementById('n-dv');
+function calc(){
+  if(!nrk)return;
+  nrk.textContent=cA;
+  nst.textContent=cA*2;
+  ndv.textContent=cA*cD;
+}
+function mkOpts(rowId,vals,defIdx,onPick){
+  var row=document.getElementById(rowId);
+  if(!row)return;
+  vals.forEach(function(v,i){
+    var b=document.createElement('button');
+    b.className='avbtn'+(i===defIdx?' on':'');
+    b.textContent=v;
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(row.children,function(x,j){x.classList.toggle('on',j===i)});
+      onPick(v);
+    });
+    row.appendChild(b);
+  });
+}
+mkOpts('c2-a',[5,10,15,20],1,function(v){cA=v;calc()});
+mkOpts('c2-d',[10,20],1,function(v){cD=v;calc()});
+
+/* скелеты: интерактивный Шаг 0 */
+document.querySelectorAll('.skwrap').forEach(function(w){
+  var n=w.getAttribute('data-sk');
+  var cnt=document.getElementById('sk'+n+'-cnt');
+  w.querySelectorAll('.blk').forEach(function(b){
+    b.addEventListener('click',function(){
+      b.classList.toggle('have');
+      if(cnt)cnt.textContent=w.querySelectorAll('.blk.have').length;
+    });
+  });
+});
+
+/* ворота плана */
+var gcnt=document.getElementById('g-cnt');
+document.querySelectorAll('#plan .step.gate').forEach(function(st){
+  st.addEventListener('click',function(){
+    st.classList.toggle('done');
+    if(gcnt)gcnt.textContent=document.querySelectorAll('#plan .step.gate.done').length;
+  });
+});
+})();
+</script>
+</body>
+</html>
